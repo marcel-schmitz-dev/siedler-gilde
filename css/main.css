@@ -656,6 +656,45 @@ body.auth-open {
   flex-basis: 100%;
 }
 
+.auth-password {
+  position: relative;
+}
+.auth-password input {
+  padding-right: 48px;
+}
+.auth-password__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  background: none;
+  border: none;
+  color: rgba(214, 169, 76, 0.8);
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+.auth-password__toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.auth-password__toggle:hover, .auth-password__toggle:focus-visible {
+  color: #F2D27D;
+}
+.auth-password__toggle:focus-visible {
+  outline: 2px solid #F2D27D;
+  outline-offset: -4px;
+  border-radius: 3px;
+}
+
 .member-area {
   display: none;
 }

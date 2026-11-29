@@ -237,11 +237,57 @@ export function initAuth(): void {
     });
 
     // =========================
+    // PASSWORT ANZEIGEN (Auge-Symbol)
+    // Jedes Passwortfeld bekommt einen Knopf, der zwischen Punkten und Klartext wechselt.
+    // Das wird hier per Script ergänzt, damit die HTML-Teile unverändert bleiben.
+    // =========================
+
+    const ICON_SHOW =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const ICON_HIDE =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 5.1A9.7 9.7 0 0 1 12 5c7 0 11 7 11 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>';
+
+    function setPasswordVisible(input: HTMLInputElement, button: HTMLButtonElement, visible: boolean): void {
+        input.type = visible ? "text" : "password";
+        button.innerHTML = visible ? ICON_HIDE : ICON_SHOW;
+        button.setAttribute("aria-pressed", String(visible));
+        button.setAttribute("aria-label", visible ? "Passwort verbergen" : "Passwort anzeigen");
+    }
+
+    modal.querySelectorAll<HTMLInputElement>('input[type="password"]').forEach((input) => {
+        const wrapper = document.createElement("div");
+        const button = document.createElement("button");
+
+        wrapper.className = "auth-password";
+        button.type = "button";
+        button.className = "auth-password__toggle";
+
+        input.before(wrapper);
+        wrapper.append(input, button);
+
+        setPasswordVisible(input, button, false);
+        button.addEventListener("click", () => setPasswordVisible(input, button, input.type === "password"));
+    });
+
+    // Beim Wechseln der Ansicht und beim Schließen sind alle Passwörter wieder verdeckt
+    function hidePasswords(): void {
+        modal!.querySelectorAll<HTMLElement>(".auth-password").forEach((wrapper) => {
+            const input = wrapper.querySelector<HTMLInputElement>("input");
+            const button = wrapper.querySelector<HTMLButtonElement>("button");
+
+            if (input && button) {
+                setPasswordVisible(input, button, false);
+            }
+        });
+    }
+
+    // =========================
     // MODAL ÖFFNEN / SCHLIESSEN
     // =========================
 
     function switchView(view: AuthView): void {
         currentView = view;
+        hidePasswords();
 
         (Object.keys(forms) as AuthView[]).forEach((name) => {
             forms[name].hidden = name !== view;
@@ -276,6 +322,7 @@ export function initAuth(): void {
     }
 
     function closeModal(): void {
+        hidePasswords();
         modal!.hidden = true;
         document.body.classList.remove("auth-open");
         lastTrigger?.focus();
