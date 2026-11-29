@@ -26,7 +26,7 @@
 
         <h2 id="auth-title">Werde Teil der Gilde</h2>
 
-        <div class="auth-tabs" role="tablist">
+        <div class="auth-tabs" id="auth-tabs" role="tablist">
             <button
                 type="button"
                 class="auth-tab is-active"
@@ -55,6 +55,14 @@
         <!-- ANMELDEN -->
 
         <!-- @include partials/auth/login-form.html -->
+
+        <!-- PASSWORT VERGESSEN -->
+
+        <!-- @include partials/auth/forgot-form.html -->
+
+        <!-- NEUES PASSWORT (nach Klick auf den Link in der E-Mail) -->
+
+        <!-- @include partials/auth/reset-form.html -->
 
         <p class="auth-message" id="auth-message" role="alert"></p>
     </div>

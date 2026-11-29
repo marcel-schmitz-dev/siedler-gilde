@@ -12,10 +12,20 @@
 
         <title>Gründer von Goldenau | GvG</title>
 
-        <!-- SUPABASE: Bibliothek wird lokal ausgeliefert (npm run vendor), kein fremder CDN -->
-        <script src="./js/vendor/supabase.js"></script>
+        <!-- SUPABASE: Bibliothek wird lokal ausgeliefert (npm run vendor), kein fremder CDN.
+             defer: blockiert das Zeichnen der Seite nicht mehr. Sie läuft trotzdem vor js/main.js,
+             denn deferred Skripte und Module laufen in der Reihenfolge, in der sie im HTML stehen. -->
+        <script defer src="./js/vendor/supabase.js"></script>
 
         <link rel="stylesheet" href="./css/main.css" />
+
+        <!-- Das große Titelbild früh laden, nicht erst, wenn das CSS es entdeckt -->
+        <link rel="preload" as="image" href="./assets/img/hero/hero-castle.webp" fetchpriority="high" />
+
+        <!-- Die Module der Startseite parallel laden, statt eins nach dem anderen -->
+        <link rel="modulepreload" href="./js/auth.js" />
+        <link rel="modulepreload" href="./js/supabase.js" />
+        <link rel="modulepreload" href="./js/config.js" />
 
         <link
             rel="icon"
@@ -832,7 +842,7 @@
 
                 <h2 id="auth-title">Werde Teil der Gilde</h2>
 
-                <div class="auth-tabs" role="tablist">
+                <div class="auth-tabs" id="auth-tabs" role="tablist">
                     <button
                         type="button"
                         class="auth-tab is-active"
@@ -889,6 +899,7 @@
                             placeholder="Mindestens 8 Zeichen"
                             autocomplete="new-password"
                             minlength="8"
+                            maxlength="72"
                             required
                         />
                     </label>
@@ -900,6 +911,7 @@
                             name="passwordRepeat"
                             autocomplete="new-password"
                             minlength="8"
+                            maxlength="72"
                             required
                         />
                     </label>
@@ -940,12 +952,76 @@
                             type="password"
                             name="password"
                             autocomplete="current-password"
+                            maxlength="72"
+                            required
+                        />
+                    </label>
+
+                    <button type="button" class="auth-link" data-auth-switch="forgot">Passwort vergessen?</button>
+
+                    <button type="submit" class="auth-submit">
+                        <span>♛</span> Anmelden
+                    </button>
+                </form>
+
+                <!-- PASSWORT VERGESSEN -->
+
+                <form id="forgot-form" class="auth-form" novalidate hidden>
+                    <p class="auth-hint">
+                        Gib die E-Mail-Adresse deines Kontos ein. Wir schicken dir einen Link, mit dem du ein neues
+                        Passwort festlegen kannst.
+                    </p>
+
+                    <label class="auth-field">
+                        <span>E-Mail</span>
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="name@beispiel.de"
+                            autocomplete="email"
                             required
                         />
                     </label>
 
                     <button type="submit" class="auth-submit">
-                        <span>♛</span> Anmelden
+                        <span>♛</span> <b class="auth-submit__text">Link senden</b>
+                    </button>
+
+                    <button type="button" class="auth-link" data-auth-switch="login">Zurück zur Anmeldung</button>
+                </form>
+
+                <!-- NEUES PASSWORT (nach Klick auf den Link in der E-Mail) -->
+
+                <form id="reset-form" class="auth-form" novalidate hidden>
+                    <p class="auth-hint">Wähle ein neues Passwort für dein Konto.</p>
+
+                    <label class="auth-field">
+                        <span>Neues Passwort</span>
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="Mindestens 8 Zeichen"
+                            autocomplete="new-password"
+                            minlength="8"
+                            maxlength="72"
+                            required
+                        />
+                    </label>
+
+                    <label class="auth-field">
+                        <span>Passwort wiederholen</span>
+                        <input
+                            type="password"
+                            name="passwordRepeat"
+                            autocomplete="new-password"
+                            minlength="8"
+                            maxlength="72"
+                            required
+                        />
+                    </label>
+
+                    <button type="submit" class="auth-submit">
+                        <span>♛</span> Passwort speichern
                     </button>
                 </form>
 

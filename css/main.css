@@ -605,6 +605,57 @@ body.auth-open {
   border-color: #6eaa46;
 }
 
+.auth-tabs[hidden] {
+  display: none;
+}
+
+.auth-field input[aria-invalid=true] {
+  border-color: #c84632;
+}
+.auth-field input[aria-invalid=true]:focus {
+  box-shadow: 0 0 0 3px rgba(200, 70, 50, 0.25);
+}
+
+.auth-error {
+  color: #f1b5a8;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.auth-error:empty {
+  display: none;
+}
+
+.auth-hint {
+  margin: 0;
+  color: #C8C0AE;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.auth-link {
+  align-self: flex-end;
+  padding: 2px 0;
+  background: none;
+  border: none;
+  color: #D6A94C;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+.auth-link:hover, .auth-link:focus-visible {
+  color: #F2D27D;
+  text-decoration: underline;
+}
+
+.auth-check {
+  flex-wrap: wrap;
+}
+.auth-check .auth-error {
+  flex-basis: 100%;
+}
+
 .member-area {
   display: none;
 }

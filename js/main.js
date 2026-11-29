@@ -1,11 +1,40 @@
-import { initAuth } from "./auth.js";
+import { initAuth, onSessionChange } from "./auth.js";
 import { initMember } from "./member.js";
 import { initTribute } from "./tribute.js";
-import { initViews } from "./views.js";
 initMember();
-initViews();
 initTribute();
 initAuth();
+// ==================================================
+// MITGLIEDERBEREICH ERST BEI BEDARF LADEN
+// Die Unterseiten (Karten, Skills, Simulator …) machen den größten Teil des Codes aus,
+// werden aber nur nach dem Login gebraucht. Besucher der Startseite laden sie deshalb nicht.
+// ==================================================
+let viewsStarted = false;
+function loadViews() {
+    if (viewsStarted) {
+        return;
+    }
+    viewsStarted = true;
+    void import("./views.js").then((views) => views.initViews());
+}
+// Supabase merkt sich eine Anmeldung im Browser. Gibt es eine, laden wir den Mitgliederbereich
+// sofort, parallel zur Sitzungsprüfung, damit Mitglieder nicht länger warten als früher.
+function hasStoredSession() {
+    try {
+        return Object.keys(window.localStorage).some((key) => key.startsWith("sb-") && key.endsWith("-auth-token"));
+    }
+    catch {
+        return false;
+    }
+}
+if (hasStoredSession()) {
+    loadViews();
+}
+onSessionChange((session) => {
+    if (session) {
+        loadViews();
+    }
+});
 // =========================
 // MOBILE NAVIGATION
 // =========================

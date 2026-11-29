@@ -1,0 +1,32 @@
+<form id="reset-form" class="auth-form" novalidate hidden>
+    <p class="auth-hint">Wähle ein neues Passwort für dein Konto.</p>
+
+    <label class="auth-field">
+        <span>Neues Passwort</span>
+        <input
+            type="password"
+            name="password"
+            placeholder="Mindestens 8 Zeichen"
+            autocomplete="new-password"
+            minlength="8"
+            maxlength="72"
+            required
+        />
+    </label>
+
+    <label class="auth-field">
+        <span>Passwort wiederholen</span>
+        <input
+            type="password"
+            name="passwordRepeat"
+            autocomplete="new-password"
+            minlength="8"
+            maxlength="72"
+            required
+        />
+    </label>
+
+    <button type="submit" class="auth-submit">
+        <span>♛</span> Passwort speichern
+    </button>
+</form>

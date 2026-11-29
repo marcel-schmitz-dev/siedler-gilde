@@ -1,0 +1,33 @@
+# ==================================================
+# VORSCHLAG für die .htaccess auf dem IONOS-Webspace (Ladezeit)
+#
+# Bitte NICHT einfach hochladen und überschreiben: Liegt auf dem Server schon eine .htaccess
+# (zum Beispiel mit der Weiterleitung auf https), die Zeilen unten dort einfügen.
+# Alle Blöcke sind mit <IfModule> abgesichert. Fehlt dem Server ein Modul, wird der Block
+# einfach übersprungen und die Seite läuft normal weiter.
+# ==================================================
+
+# 1) Komprimierung: HTML, CSS und JavaScript werden gezippt übertragen (oft 70 % kleiner)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# 2) Bilder und Schriften merkt sich der Browser eine Woche, dann ist der zweite Besuch viel schneller.
+#    Eine Woche statt länger, weil geänderte Bilder denselben Dateinamen behalten.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 1 week"
+    ExpiresByType image/png "access plus 1 week"
+    ExpiresByType image/jpeg "access plus 1 week"
+    ExpiresByType image/svg+xml "access plus 1 week"
+    ExpiresByType font/woff2 "access plus 1 month"
+</IfModule>
+
+# 3) HTML, CSS und JavaScript bleiben aktuell: Der Browser fragt kurz beim Server nach
+#    und lädt nur neu, wenn sich die Datei wirklich geändert hat (Antwort 304, fast ohne Daten).
+#    Ohne das könnten Besucher nach einem Deploy noch den alten Code sehen.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|css|js)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

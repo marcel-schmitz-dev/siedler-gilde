@@ -1,0 +1,23 @@
+<form id="forgot-form" class="auth-form" novalidate hidden>
+    <p class="auth-hint">
+        Gib die E-Mail-Adresse deines Kontos ein. Wir schicken dir einen Link, mit dem du ein neues
+        Passwort festlegen kannst.
+    </p>
+
+    <label class="auth-field">
+        <span>E-Mail</span>
+        <input
+            type="email"
+            name="email"
+            placeholder="name@beispiel.de"
+            autocomplete="email"
+            required
+        />
+    </label>
+
+    <button type="submit" class="auth-submit">
+        <span>♛</span> <b class="auth-submit__text">Link senden</b>
+    </button>
+
+    <button type="button" class="auth-link" data-auth-switch="login">Zurück zur Anmeldung</button>
+</form>

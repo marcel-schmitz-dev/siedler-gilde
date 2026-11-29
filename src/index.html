@@ -10,10 +10,20 @@
 
         <title>Gründer von Goldenau | GvG</title>
 
-        <!-- SUPABASE: Bibliothek wird lokal ausgeliefert (npm run vendor), kein fremder CDN -->
-        <script src="./js/vendor/supabase.js"></script>
+        <!-- SUPABASE: Bibliothek wird lokal ausgeliefert (npm run vendor), kein fremder CDN.
+             defer: blockiert das Zeichnen der Seite nicht mehr. Sie läuft trotzdem vor js/main.js,
+             denn deferred Skripte und Module laufen in der Reihenfolge, in der sie im HTML stehen. -->
+        <script defer src="./js/vendor/supabase.js"></script>
 
         <link rel="stylesheet" href="./css/main.css" />
+
+        <!-- Das große Titelbild früh laden, nicht erst, wenn das CSS es entdeckt -->
+        <link rel="preload" as="image" href="./assets/img/hero/hero-castle.webp" fetchpriority="high" />
+
+        <!-- Die Module der Startseite parallel laden, statt eins nach dem anderen -->
+        <link rel="modulepreload" href="./js/auth.js" />
+        <link rel="modulepreload" href="./js/supabase.js" />
+        <link rel="modulepreload" href="./js/config.js" />
 
         <link
             rel="icon"

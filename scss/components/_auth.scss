@@ -415,3 +415,72 @@ body.auth-open {
         border-color: #6eaa46;
     }
 }
+
+// ---------- Prüfung und Passwort-Ablauf ----------
+
+// Die Reiter gibt es nur bei Registrieren/Anmelden
+.auth-tabs[hidden] {
+    display: none;
+}
+
+// Feld mit Fehler: roter Rand, Text darunter
+.auth-field input[aria-invalid="true"] {
+    border-color: #c84632;
+
+    &:focus {
+        box-shadow: 0 0 0 3px rgba(200, 70, 50, 0.25);
+    }
+}
+
+.auth-error {
+    color: #f1b5a8;
+    font-size: 13px;
+    line-height: 1.4;
+
+    &:empty {
+        display: none;
+    }
+}
+
+// Erklärtext über dem Formular (Passwort vergessen / neues Passwort)
+.auth-hint {
+    margin: 0;
+
+    color: $text-secondary;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+// Textlink im Formular ("Passwort vergessen?", "Zurück zur Anmeldung")
+.auth-link {
+    align-self: flex-end;
+
+    padding: 2px 0;
+
+    background: none;
+    border: none;
+
+    color: $gold-primary;
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+
+    cursor: pointer;
+
+    transition: color $transition;
+
+    &:hover,
+    &:focus-visible {
+        color: $gold-light;
+        text-decoration: underline;
+    }
+}
+
+// Fehlertext unter der Altersbestätigung in eigener Zeile
+.auth-check {
+    flex-wrap: wrap;
+
+    .auth-error {
+        flex-basis: 100%;
+    }
+}

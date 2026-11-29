@@ -1,8 +1,11 @@
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase.js";
 
-type AuthView = "signup" | "login";
+type AuthView = "signup" | "login" | "forgot" | "reset";
 type MessageType = "error" | "success";
+
+// Fehlertexte pro Feld: { email: "Bitte gib ...", password: "..." }
+type FieldErrors = Record<string, string>;
 
 // Andere Module (z. B. der Mitgliederbereich) können sich hier auf Login/Logout einklinken
 type SessionListener = (session: Session | null) => void;
@@ -12,21 +15,92 @@ export function onSessionChange(listener: SessionListener): void {
     sessionListeners.add(listener);
 }
 
+// =========================
+// PRÜFREGELN
+// Jede Regel gibt eine Fehlermeldung zurück oder null, wenn alles passt.
+// So gelten für Registrieren, Anmelden und Passwort-Reset dieselben Texte.
+// =========================
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PASSWORD_MIN = 8;
+const PASSWORD_MAX = 72; // mehr verarbeitet Supabase (bcrypt) nicht
+const USERNAME_MIN = 3;
+const USERNAME_MAX = 20;
+
+function checkEmail(email: string): string | null {
+    if (!email) {
+        return "Bitte gib deine E-Mail-Adresse ein.";
+    }
+
+    return EMAIL_PATTERN.test(email) ? null : "Bitte gib eine gültige E-Mail-Adresse ein.";
+}
+
+function checkNewPassword(password: string): string | null {
+    if (password.length < PASSWORD_MIN) {
+        return `Das Passwort braucht mindestens ${PASSWORD_MIN} Zeichen.`;
+    }
+
+    return password.length > PASSWORD_MAX ? `Das Passwort darf höchstens ${PASSWORD_MAX} Zeichen haben.` : null;
+}
+
+function checkPasswordRepeat(password: string, repeat: string): string | null {
+    return password === repeat ? null : "Die Passwörter stimmen nicht überein.";
+}
+
+// Nur Felder mit Fehler landen im Ergebnis
+function collect(rules: [string, string | null][]): FieldErrors {
+    const errors: FieldErrors = {};
+
+    rules.forEach(([field, error]) => {
+        if (error && !errors[field]) {
+            errors[field] = error;
+        }
+    });
+
+    return errors;
+}
+
 export function initAuth(): void {
     const modal = document.querySelector<HTMLElement>("#auth-modal");
     const title = document.querySelector<HTMLElement>("#auth-title");
     const message = document.querySelector<HTMLElement>("#auth-message");
+    const tabsBar = document.querySelector<HTMLElement>("#auth-tabs");
     const signupForm = document.querySelector<HTMLFormElement>("#signup-form");
     const loginForm = document.querySelector<HTMLFormElement>("#login-form");
+    const forgotForm = document.querySelector<HTMLFormElement>("#forgot-form");
+    const resetForm = document.querySelector<HTMLFormElement>("#reset-form");
     const tabs = document.querySelectorAll<HTMLButtonElement>(".auth-tab");
     const userName = document.querySelector<HTMLElement>("#auth-user-name");
     const logoutButton = document.querySelector<HTMLButtonElement>("#auth-logout");
 
-    if (!modal || !title || !message || !signupForm || !loginForm) {
+    if (!modal || !title || !message || !tabsBar || !signupForm || !loginForm || !forgotForm || !resetForm) {
         return;
     }
 
+    const forms: Record<AuthView, HTMLFormElement> = {
+        signup: signupForm,
+        login: loginForm,
+        forgot: forgotForm,
+        reset: resetForm,
+    };
+
+    const titles: Record<AuthView, string> = {
+        signup: "Werde Teil der Gilde",
+        login: "Willkommen zurück",
+        forgot: "Passwort vergessen?",
+        reset: "Neues Passwort festlegen",
+    };
+
     let lastTrigger: HTMLElement | null = null;
+    let currentView: AuthView = "signup";
+
+    // Was die Adresse beim Seitenaufruf enthielt: Die Links aus den Supabase-Mails
+    // hängen ihre Angaben als #type=recovery... bzw. #error=... an. Supabase räumt die Adresse
+    // nach dem Auslesen wieder auf, deshalb merken wir uns das gleich am Anfang.
+    const startHash = window.location.hash;
+    const openedByRecoveryLink = /[#&]type=recovery(&|$)/.test(startHash);
+    const openedByBrokenLink = /[#&]error_code=/.test(startHash) || /[#&]error=access_denied/.test(startHash);
+    let resetShown = false;
 
     // =========================
     // HILFSFUNKTIONEN
@@ -65,24 +139,120 @@ export function initAuth(): void {
             return "Dieser Spielername ist leider schon vergeben.";
         }
         if (text.includes("password should be at least")) {
-            return "Das Passwort ist zu kurz (mindestens 8 Zeichen).";
+            return `Das Passwort ist zu kurz (mindestens ${PASSWORD_MIN} Zeichen).`;
         }
-        if (text.includes("rate limit") || text.includes("too many")) {
+        if (text.includes("different from the old password")) {
+            return "Das neue Passwort muss sich vom bisherigen unterscheiden.";
+        }
+        if (text.includes("weak") || text.includes("easy to guess") || text.includes("pwned")) {
+            return "Dieses Passwort ist zu unsicher. Bitte wähle ein anderes.";
+        }
+        if (text.includes("unable to validate email") || text.includes("invalid format")) {
+            return "Bitte gib eine gültige E-Mail-Adresse ein.";
+        }
+        if (text.includes("rate limit") || text.includes("too many") || text.includes("only request this after")) {
             return "Zu viele Versuche. Bitte warte kurz und versuche es erneut.";
+        }
+        if (text.includes("failed to fetch") || text.includes("network")) {
+            return "Keine Verbindung. Bitte prüfe dein Internet und versuche es erneut.";
         }
         return "Etwas ist schiefgelaufen. Bitte versuche es erneut.";
     }
+
+    // =========================
+    // FELDFEHLER
+    // Der Text steht direkt unter dem Feld und ist per aria-describedby mit ihm verbunden,
+    // damit Screenreader ihn vorlesen. aria-invalid färbt das Feld rot (siehe _auth.scss).
+    // =========================
+
+    function errorElement(input: HTMLInputElement, create: boolean): HTMLElement | null {
+        const id = `${input.form?.id ?? "form"}-${input.name}-error`;
+        const existing = document.getElementById(id);
+
+        if (existing || !create) {
+            return existing;
+        }
+
+        const element = document.createElement("small");
+        element.id = id;
+        element.className = "auth-error";
+        input.closest("label")?.append(element);
+
+        return element;
+    }
+
+    function clearFieldError(input: HTMLInputElement): void {
+        const element = errorElement(input, false);
+
+        input.removeAttribute("aria-invalid");
+        input.removeAttribute("aria-describedby");
+
+        if (element) {
+            element.textContent = "";
+        }
+    }
+
+    function clearFieldErrors(form: HTMLFormElement): void {
+        form.querySelectorAll<HTMLInputElement>("input").forEach(clearFieldError);
+    }
+
+    // Zeigt die Fehler an und springt zum ersten betroffenen Feld. Gibt true zurück, wenn es Fehler gab.
+    function showFieldErrors(form: HTMLFormElement, errors: FieldErrors): boolean {
+        clearFieldErrors(form);
+
+        let first: HTMLInputElement | null = null;
+
+        Object.entries(errors).forEach(([name, text]) => {
+            const input = form.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+
+            if (!input) {
+                return;
+            }
+
+            const element = errorElement(input, true);
+
+            if (element) {
+                element.textContent = text;
+                input.setAttribute("aria-describedby", element.id);
+            }
+
+            input.setAttribute("aria-invalid", "true");
+            first = first ?? input;
+        });
+
+        (first as HTMLInputElement | null)?.focus();
+
+        return first !== null;
+    }
+
+    // Sobald jemand ein Feld ändert, verschwindet dessen Fehler
+    Object.values(forms).forEach((form) => {
+        form.addEventListener("input", (event) => {
+            const input = event.target as HTMLInputElement;
+
+            if (input.matches("input")) {
+                clearFieldError(input);
+            }
+        });
+    });
 
     // =========================
     // MODAL ÖFFNEN / SCHLIESSEN
     // =========================
 
     function switchView(view: AuthView): void {
-        const isSignup = view === "signup";
+        currentView = view;
 
-        signupForm!.hidden = !isSignup;
-        loginForm!.hidden = isSignup;
-        title!.textContent = isSignup ? "Werde Teil der Gilde" : "Willkommen zurück";
+        (Object.keys(forms) as AuthView[]).forEach((name) => {
+            forms[name].hidden = name !== view;
+            clearFieldErrors(forms[name]);
+        });
+
+        title!.textContent = titles[view];
+
+        // Die Reiter gibt es nur für Registrieren/Anmelden, nicht beim Passwort-Ablauf
+        const showTabs = view === "signup" || view === "login";
+        tabsBar!.hidden = !showTabs;
 
         tabs.forEach((tab) => {
             const active = tab.dataset.authView === view;
@@ -93,14 +263,16 @@ export function initAuth(): void {
         clearMessage();
     }
 
+    function focusFirstField(view: AuthView): void {
+        forms[view].querySelector<HTMLInputElement>("input")?.focus();
+    }
+
     function openModal(view: AuthView, trigger: HTMLElement | null): void {
         lastTrigger = trigger;
         switchView(view);
         modal!.hidden = false;
         document.body.classList.add("auth-open");
-
-        const form = view === "signup" ? signupForm! : loginForm!;
-        form.querySelector<HTMLInputElement>("input")?.focus();
+        focusFirstField(view);
     }
 
     function closeModal(): void {
@@ -128,6 +300,25 @@ export function initAuth(): void {
         });
     });
 
+    // "Passwort vergessen?" und "Zurück zur Anmeldung"
+    modal.querySelectorAll<HTMLElement>("[data-auth-switch]").forEach((element) => {
+        element.addEventListener("click", () => {
+            const target: AuthView = element.dataset.authSwitch === "forgot" ? "forgot" : "login";
+            const typedEmail = forms[currentView].querySelector<HTMLInputElement>("input[name='email']")?.value ?? "";
+
+            switchView(target);
+
+            // Die schon eingetippte E-Mail-Adresse mitnehmen
+            const targetEmail = forms[target].querySelector<HTMLInputElement>("input[name='email']");
+
+            if (targetEmail && typedEmail && !targetEmail.value) {
+                targetEmail.value = typedEmail;
+            }
+
+            focusFirstField(target);
+        });
+    });
+
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && !modal.hidden) {
             closeModal();
@@ -149,20 +340,20 @@ export function initAuth(): void {
         const passwordRepeat = String(data.get("passwordRepeat") ?? "");
         const ageConfirmed = data.get("ageConfirm") === "on";
 
-        if (username.length < 3 || username.length > 20) {
-            showMessage("Der Spielername braucht 3 bis 20 Zeichen.", "error");
-            return;
-        }
-        if (!ageConfirmed) {
-            showMessage("Die Registrierung ist ab 16 Jahren möglich. Bitte bestätige dein Alter.", "error");
-            return;
-        }
-        if (password.length < 8) {
-            showMessage("Das Passwort braucht mindestens 8 Zeichen.", "error");
-            return;
-        }
-        if (password !== passwordRepeat) {
-            showMessage("Die Passwörter stimmen nicht überein.", "error");
+        const errors = collect([
+            [
+                "username",
+                username.length < USERNAME_MIN || username.length > USERNAME_MAX
+                    ? `Der Spielername braucht ${USERNAME_MIN} bis ${USERNAME_MAX} Zeichen.`
+                    : null,
+            ],
+            ["email", checkEmail(email)],
+            ["password", checkNewPassword(password)],
+            ["passwordRepeat", checkPasswordRepeat(password, passwordRepeat)],
+            ["ageConfirm", ageConfirmed ? null : "Die Registrierung ist ab 16 Jahren möglich. Bitte bestätige dein Alter."],
+        ]);
+
+        if (showFieldErrors(signupForm, errors)) {
             return;
         }
 
@@ -215,6 +406,17 @@ export function initAuth(): void {
         const email = String(data.get("email") ?? "").trim();
         const password = String(data.get("password") ?? "");
 
+        // Beim Anmelden prüfen wir nur, ob etwas drinsteht. Wie ein Passwort aufgebaut sein muss,
+        // gilt nur beim Festlegen, sonst könnten Altkonten mit kürzerem Passwort sich nicht mehr anmelden.
+        const errors = collect([
+            ["email", checkEmail(email)],
+            ["password", password ? null : "Bitte gib dein Passwort ein."],
+        ]);
+
+        if (showFieldErrors(loginForm, errors)) {
+            return;
+        }
+
         setLoading(loginForm, true);
 
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -229,6 +431,139 @@ export function initAuth(): void {
         loginForm.reset();
         closeModal();
     });
+
+    // =========================
+    // PASSWORT VERGESSEN
+    // Schickt die E-Mail mit dem Link. Die Meldung ist absichtlich immer gleich, egal ob es das Konto gibt,
+    // so kann niemand durch Ausprobieren herausfinden, wer Mitglied ist.
+    // Supabase erlaubt pro Adresse nur etwa eine Mail pro Minute, deshalb die kurze Sperre danach.
+    // =========================
+
+    const RESEND_SECONDS = 60;
+    const forgotButton = forgotForm.querySelector<HTMLButtonElement>("button[type='submit']");
+    const forgotLabel = forgotForm.querySelector<HTMLElement>(".auth-submit__text");
+    let resendTimer: number | undefined;
+
+    function startResendCooldown(): void {
+        let left = RESEND_SECONDS;
+
+        if (!forgotButton || !forgotLabel) {
+            return;
+        }
+
+        forgotButton.disabled = true;
+        forgotLabel.textContent = `Erneut senden in ${left} s`;
+
+        window.clearInterval(resendTimer);
+        resendTimer = window.setInterval(() => {
+            left -= 1;
+
+            if (left <= 0) {
+                window.clearInterval(resendTimer);
+                forgotButton.disabled = false;
+                forgotLabel.textContent = "Link senden";
+                return;
+            }
+
+            forgotLabel.textContent = `Erneut senden in ${left} s`;
+        }, 1000);
+    }
+
+    forgotForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearMessage();
+
+        const email = String(new FormData(forgotForm).get("email") ?? "").trim();
+
+        if (showFieldErrors(forgotForm, collect([["email", checkEmail(email)]]))) {
+            return;
+        }
+
+        setLoading(forgotForm, true);
+
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + window.location.pathname,
+        });
+
+        setLoading(forgotForm, false);
+
+        // Nur Fehler, die nichts über das Konto verraten, werden gemeldet (Limit, Netzwerk)
+        if (error) {
+            showMessage(translateError(error), "error");
+            return;
+        }
+
+        showMessage(
+            "Wenn diese Adresse bei uns registriert ist, kommt gleich eine E-Mail mit einem Link. Schau bitte auch im Spam-Ordner nach.",
+            "success"
+        );
+        startResendCooldown();
+    });
+
+    // =========================
+    // NEUES PASSWORT FESTLEGEN
+    // Erscheint, wenn jemand über den Link aus der E-Mail auf die Seite kommt.
+    // =========================
+
+    function showResetView(): void {
+        if (resetShown) {
+            return;
+        }
+
+        resetShown = true;
+        openModal("reset", null);
+    }
+
+    resetForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearMessage();
+
+        const data = new FormData(resetForm);
+        const password = String(data.get("password") ?? "");
+        const passwordRepeat = String(data.get("passwordRepeat") ?? "");
+
+        const errors = collect([
+            ["password", checkNewPassword(password)],
+            ["passwordRepeat", checkPasswordRepeat(password, passwordRepeat)],
+        ]);
+
+        if (showFieldErrors(resetForm, errors)) {
+            return;
+        }
+
+        setLoading(resetForm, true);
+
+        const { error } = await supabase.auth.updateUser({ password });
+
+        setLoading(resetForm, false);
+
+        if (error) {
+            // Ohne gültigen Link gibt es keine Sitzung: dann zurück zum Anfordern
+            if (error.message.toLowerCase().includes("session")) {
+                resetShown = false;
+                switchView("forgot");
+                showMessage("Der Link ist abgelaufen. Bitte fordere einen neuen an.", "error");
+                return;
+            }
+
+            showMessage(translateError(error), "error");
+            return;
+        }
+
+        resetForm.reset();
+        showMessage("Dein Passwort wurde geändert. Du bist jetzt angemeldet.", "success");
+        window.setTimeout(closeModal, 1800);
+    });
+
+    // Link aus der E-Mail war abgelaufen oder schon benutzt
+    if (openedByBrokenLink) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        openModal("forgot", null);
+        showMessage(
+            "Der Link ist abgelaufen oder wurde schon benutzt. Wenn du dein Passwort zurücksetzen wolltest, fordere hier einen neuen Link an.",
+            "error"
+        );
+    }
 
     // =========================
     // ABMELDEN
@@ -254,9 +589,21 @@ export function initAuth(): void {
         sessionListeners.forEach((listener) => listener(session));
     }
 
-    supabase.auth.onAuthStateChange((_event, session) => {
+    supabase.auth.onAuthStateChange((event, session) => {
+        // Supabase meldet PASSWORD_RECOVERY, sobald der Link aus der E-Mail ausgewertet wurde
+        if (event === "PASSWORD_RECOVERY") {
+            showResetView();
+        }
+
         updateUi(session);
     });
 
-    void supabase.auth.getSession().then(({ data }) => updateUi(data.session));
+    void supabase.auth.getSession().then(({ data }) => {
+        // Absicherung: Falls das Ereignis oben verpasst wurde, zeigt die Adresse vom Seitenstart den Weg
+        if (openedByRecoveryLink && data.session) {
+            showResetView();
+        }
+
+        updateUi(data.session);
+    });
 }
