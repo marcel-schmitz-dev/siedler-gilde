@@ -391,7 +391,7 @@
                         <div class="member-top">
                             <aside class="member-sidebar" aria-label="Mitgliederbereich Navigation">
                                 <div class="member-profile">
-                                    <span class="member-profile__avatar" data-member-initials>GvG</span>
+                                    <button type="button" class="member-profile__avatar" data-member-initials data-avatar-edit aria-label="Avatar ändern" title="Avatar ändern">GvG</button>
                                     <strong class="member-profile__name" data-member-name>Siedler</strong>
                                     <span class="member-profile__status">
                                         <i aria-hidden="true"></i> Online
@@ -424,9 +424,9 @@
                                         Kampfsimulator
                                     </a>
 
-                                    <a href="#" class="member-menu__link is-soon" data-soon>
-                                        <svg class="icon"><use href="#i-chat" /></svg>
-                                        Gilden-Chat
+                                    <a href="#vorstellungen" class="member-menu__link" data-member-link>
+                                        <svg class="icon"><use href="#i-users" /></svg>
+                                        Vorstellungsrunde
                                     </a>
 
                                     <a href="#minigames" class="member-menu__link" data-member-link>
@@ -533,6 +533,18 @@
                                             <p class="tribute__plate"><strong>Franjo</strong> <span>Biker &amp; Gilden-Opa</span></p>
                                         </div>
                                     </div>
+                                </section>
+                                <section class="member-panel" id="member-news" aria-labelledby="member-news-title">
+                                    <div class="member-panel__head member-panel__head--compact">
+                                        <svg class="member-panel__icon member-panel__icon--small"><use href="#i-news" /></svg>
+                                        <h2 id="member-news-title">Aktuelle Infos</h2>
+                                        <a href="#neuigkeiten" class="member-text-link">
+                                            Alle News
+                                            <svg class="icon"><use href="#i-arrow" /></svg>
+                                        </a>
+                                    </div>
+
+                                    <ul class="member-news" id="news-teaser"></ul>
                                 </section>
                                 <section class="member-panel" id="member-cards" aria-labelledby="member-cards-title">
                                     <div class="member-panel__head">
@@ -700,54 +712,6 @@
                         </section>
 
                         <div class="member-bottom">
-                            <section class="member-panel" id="member-news" aria-labelledby="member-news-title">
-                                <div class="member-panel__head member-panel__head--compact">
-                                    <svg class="member-panel__icon member-panel__icon--small"><use href="#i-news" /></svg>
-                                    <h2 id="member-news-title">Aktuelle Infos</h2>
-                                    <a href="#" class="member-text-link" data-soon>
-                                        Alle News
-                                        <svg class="icon"><use href="#i-arrow" /></svg>
-                                    </a>
-                                </div>
-
-                                <ul class="member-news">
-                                    <li>
-                                        <a href="#" class="member-news__item" data-soon>
-                                            <img src="./assets/img/news/gilden-expedition.webp" alt="" loading="lazy" />
-                                            <div>
-                                                <time datetime="2025-10-12">12. Okt. 2025</time>
-                                                <h3>Neuer Kampfsimulator verfügbar!</h3>
-                                                <p>Ab sofort könnt ihr den neuen Kampfsimulator auf unserer Gilde-Seite testen.</p>
-                                            </div>
-                                            <svg class="icon"><use href="#i-chevron" /></svg>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="#" class="member-news__item" data-soon>
-                                            <img src="./assets/img/news/bauettbewerb.webp" alt="" loading="lazy" />
-                                            <div>
-                                                <time datetime="2025-10-05">05. Okt. 2025</time>
-                                                <h3>Gilden-Event: Bauwettbewerb</h3>
-                                                <p>Zeigt uns eure kreativsten Bauwerke und sichert euch tolle Preise!</p>
-                                            </div>
-                                            <svg class="icon"><use href="#i-chevron" /></svg>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="#" class="member-news__item" data-soon>
-                                            <img src="./assets/img/news/neue-mitglieder.webp" alt="" loading="lazy" />
-                                            <div>
-                                                <time datetime="2025-09-28">28. Sep. 2025</time>
-                                                <h3>Skills-Update</h3>
-                                                <p>Neue Skills für Generäle und Entdecker wurden hinzugefügt.</p>
-                                            </div>
-                                            <svg class="icon"><use href="#i-chevron" /></svg>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </section>
                             <section class="member-panel member-minigames" id="member-minigames" aria-labelledby="member-minigames-title">
                                 <div class="member-panel__head member-panel__head--compact">
                                     <svg class="member-panel__icon member-panel__icon--small"><use href="#i-gamepad" /></svg>
@@ -767,6 +731,27 @@
                                 <a href="#minigames" class="member-motto member-motto--link">
                                     <span aria-hidden="true">♛</span>
                                     Zu den Mini Games
+                                </a>
+                            </section>
+                            <section class="member-panel member-intros" id="member-intros" aria-labelledby="member-intros-title">
+                                <div class="member-panel__head member-panel__head--compact">
+                                    <svg class="member-panel__icon member-panel__icon--small"><use href="#i-users" /></svg>
+                                    <h2 id="member-intros-title">Vorstellungsrunde</h2>
+                                    <a href="#vorstellungen" class="member-text-link">
+                                        Alle ansehen
+                                        <svg class="icon"><use href="#i-arrow" /></svg>
+                                    </a>
+                                </div>
+
+                                <p class="member-minigames__text">
+                                    Hier stellen sich Gildenmitglieder vor – mit Hobbys, Links und eigenem Avatar.
+                                </p>
+
+                                <div class="intro-teaser" id="intro-teaser"><p class="view-empty">Wird geladen …</p></div>
+
+                                <a href="#vorstellungen" class="member-motto member-motto--link">
+                                    <span aria-hidden="true">♛</span>
+                                    <span id="intro-teaser-cta">Zur Vorstellungsrunde</span>
                                 </a>
                             </section>
                         </div>

@@ -147,6 +147,9 @@
         <li><strong>User ID</strong> (randomly generated identifier) and the times of registration and last sign-in.</li>
         <li><strong>Age confirmation</strong>: the time at which you confirmed that you are at least 16 years old. It serves as proof that the confirmation was obtained.</li>
         <li><strong>Skill setups</strong> you save in the members area (specialist, distributed skill points, suffix, time), linked to your user ID.</li>
+        <li><strong>Introduction</strong>, if you introduce yourself in the introduction round (voluntary): headline, free text &ldquo;About me&rdquo;, the year you started playing, hobbies and links you add (with titles), and the time of the last change, linked to your user ID.</li>
+        <li><strong>Avatar</strong>: your choice (game avatar, own picture or initials only) in the <code>profiles</code> table. If you upload your own picture, it is cropped to a square and resized to 256 &times; 256 pixels in your browser and stored as a file in Supabase Storage (non-public), linked to your user ID.</li>
+        <li><strong>Online status</strong>: while you are signed in, your user ID is briefly shared through Supabase Realtime (Presence) so other members can see a green dot at your avatar. Nothing is stored permanently. You can switch this off in the avatar window.</li>
         <li><strong>Tactic maps</strong> you upload: the image and a small preview (in Supabase Storage), name, tab, your details on units, special features and tips, linked generals (skill setups) and the approval status, linked to your user ID.</li>
         <li><strong>Technical data</strong> when signing in and making requests, for example IP address and browser data, as far as Supabase processes it for operation and abuse protection (for example limiting too many sign-in attempts).</li>
     </ul>
@@ -156,8 +159,23 @@
     <p>
         Your <strong>email address and password</strong> are not visible to other members.
         Visitors who are not signed in cannot see any member data. There is no public
-        member list. If a list is introduced in the future, it will only be visible to
-        signed-in members and I will update this policy beforehand.
+        member list of all accounts either: the introduction round only shows members
+        who have voluntarily introduced themselves.
+    </p>
+
+    <p>
+        Your <strong>avatar</strong> is visible to all signed-in members. Own pictures are kept
+        in a non-public storage and delivered through time-limited, unguessable links. Please only
+        upload pictures you have the rights to and that do not show other people without their consent.
+        While you are signed in and have not switched it off, other members see a green dot at your avatar.
+    </p>
+
+    <p>
+        Your <strong>introduction</strong> (including links) is visible to all signed-in
+        members, together with your player name. Please do not enter your address, phone
+        number or other private data there. You can change or delete it at any time. The
+        links lead to external sites; their operators are responsible for their content
+        and privacy, and your IP address is transmitted to them when you click a link.
     </p>
 
     <p>

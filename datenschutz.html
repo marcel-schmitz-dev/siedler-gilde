@@ -204,6 +204,9 @@
         <li><strong>Nutzer-ID</strong> (zufällig erzeugte Kennung) sowie Zeitpunkte der Registrierung und der letzten Anmeldung.</li>
         <li><strong>Altersbestätigung</strong>: der Zeitpunkt, zu dem du bestätigt hast, mindestens 16 Jahre alt zu sein. Sie dient als Nachweis, dass die Bestätigung eingeholt wurde.</li>
         <li><strong>Skillungen</strong>, die du im Mitgliederbereich speicherst (Spezialist, verteilte Skillpunkte, Zusatz, Zeitpunkt), verknüpft mit deiner Nutzer-ID.</li>
+        <li><strong>Vorstellung</strong>, wenn du dich in der Vorstellungsrunde vorstellst (freiwillig): Überschrift, Freitext „Über mich“, Spielt-seit-Jahr, Hobbys und von dir eingetragene Links samt Titel sowie der Zeitpunkt der letzten Änderung, verknüpft mit deiner Nutzer-ID.</li>
+        <li><strong>Avatar</strong>: deine Wahl (Siedler-Avatar, eigenes Bild oder nur Initialen) in der Tabelle <code>profiles</code>. Lädst du ein eigenes Bild hoch, wird es im Browser quadratisch auf 256 × 256 Pixel verkleinert und als Datei im Supabase Storage (nicht öffentlicher Speicher) abgelegt, verknüpft mit deiner Nutzer-ID.</li>
+        <li><strong>Online-Status</strong>: Solange du angemeldet bist, wird deine Nutzer-ID kurzzeitig über Supabase Realtime (Presence) geteilt, damit andere Mitglieder dich mit einem grünen Punkt als online sehen. Es wird nichts dauerhaft gespeichert. Du kannst die Anzeige im Avatar-Fenster ausschalten.</li>
         <li><strong>Taktikkarten</strong>, die du hochlädst: das Bild und eine kleine Vorschau (im Supabase Storage), Name, Reiter, deine Angaben zu Einheiten, Besonderheiten und Tipps, verknüpfte Generäle (Skillungen) und der Freigabestatus, verknüpft mit deiner Nutzer-ID.</li>
         <li><strong>Technische Daten</strong> bei Anmeldung und Anfragen, zum Beispiel IP-Adresse und Browserdaten, soweit Supabase sie für Betrieb und Schutz vor Missbrauch (zum Beispiel Begrenzung zu vieler Anmeldeversuche) verarbeitet.</li>
     </ul>
@@ -213,9 +216,27 @@
     <p>
         Deine <strong>E-Mail-Adresse und dein Passwort</strong> sind für andere
         Mitglieder nicht sichtbar. Besucher ohne Anmeldung sehen keine Mitgliederdaten.
-        Eine öffentliche Mitgliederliste gibt es nicht. Sollte künftig eine Liste
-        eingeführt werden, ist sie nur für angemeldete Mitglieder sichtbar, und ich
-        ergänze diese Erklärung vorher.
+        Eine öffentliche Mitgliederliste gibt es nicht. Eine Mitgliederliste mit allen
+        Konten gibt es ebenfalls nicht: In der Vorstellungsrunde erscheinen nur
+        Mitglieder, die sich selbst freiwillig vorgestellt haben.
+    </p>
+
+    <p>
+        Dein <strong>Avatar</strong> ist für alle angemeldeten Mitglieder sichtbar. Eigene Bilder
+        liegen in einem nicht öffentlichen Speicher und werden nur über zeitlich befristete,
+        nicht erratbare Links ausgeliefert. Bitte lade nur Bilder hoch, an denen du die Rechte
+        hast und auf denen keine anderen Personen ohne deren Einverständnis zu sehen sind.
+        Bist du angemeldet und hast die Anzeige nicht ausgeschaltet, sehen andere Mitglieder
+        einen grünen Punkt an deinem Avatar.
+    </p>
+
+    <p>
+        Deine <strong>Vorstellung</strong> (inklusive Links) ist für alle angemeldeten
+        Mitglieder sichtbar, zusammen mit deinem Spielernamen. Bitte trage dort keine
+        Adresse, Telefonnummer oder andere private Daten ein. Du kannst sie jederzeit
+        ändern oder löschen. Die Links führen auf externe Seiten, für deren Inhalte und
+        Datenschutz die jeweiligen Betreiber verantwortlich sind; beim Anklicken wird
+        deine IP-Adresse an diese Seite übermittelt.
     </p>
 
     <p>
@@ -235,7 +256,7 @@
         ermöglichen und dich einem Spielernamen zuzuordnen (Art. 6 Abs. 1 lit. b
         DSGVO). Die Verarbeitung technischer Daten zur Sicherheit und
         Missbrauchsabwehr erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Auch das
-        Speichern und Anzeigen deiner Skillungen und Taktikkarten dient der Bereitstellung
+        Speichern und Anzeigen deiner Skillungen, Vorstellung, Avatar und Taktikkarten dient der Bereitstellung
         der Mitgliederfunktionen (Art. 6 Abs. 1 lit. b DSGVO).
     </p>
 
@@ -244,9 +265,9 @@
     <p>
         Deine Daten bleiben gespeichert, bis du dein Konto löschen lässt. Schreib dazu
         eine E-Mail an <a href="mailto:kontakt@mschmitz-dev.de">kontakt@mschmitz-dev.de</a>. Beim Löschen des Kontos wird auch dein Profil
-        (Spielername) entfernt. Deine Skillungen und Taktikkarten kannst du jederzeit
+        (Spielername) entfernt. Deine Skillungen, deine Vorstellung, deinen Avatar und Taktikkarten kannst du jederzeit
         selbst löschen; bei Taktikkarten werden auch die Bilddateien entfernt. Bei der
-        Löschung des Kontos entferne ich deine Skillungen, Taktikkarten und Bilddateien
+        Löschung des Kontos entferne ich deine Skillungen, Vorstellung, Avatar, Taktikkarten und Bilddateien
         ebenfalls.
     </p>
 
