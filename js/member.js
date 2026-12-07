@@ -1,3 +1,4 @@
+import { applyOwnAvatar, resetOwnAvatar, syncOwnAvatar } from "./avatar.js";
 import { onSessionChange } from "./auth.js";
 import { supabase } from "./supabase.js";
 // ==================================================
@@ -75,11 +76,14 @@ export function initMember() {
         });
         document.querySelectorAll("[data-member-initials]").forEach((element) => {
             element.textContent = initials;
+            element.dataset.initialsText = initials;
         });
         const headerAvatar = document.querySelector("#auth-user-avatar");
         if (headerAvatar) {
             headerAvatar.textContent = initials;
+            headerAvatar.dataset.initialsText = initials;
         }
+        applyOwnAvatar();
         const lastLogin = document.querySelector("#member-last-login");
         if (lastLogin) {
             lastLogin.textContent = formatLastLogin(session.user.last_sign_in_at);
@@ -89,6 +93,10 @@ export function initMember() {
         const loggedIn = session !== null;
         if (session) {
             fillMemberData(session);
+            void syncOwnAvatar(session.user.id);
+        }
+        else {
+            resetOwnAvatar();
         }
         // Beim Wechsel ausgeloggt <-> eingeloggt wieder nach oben springen
         if (loggedIn !== wasLoggedIn) {
