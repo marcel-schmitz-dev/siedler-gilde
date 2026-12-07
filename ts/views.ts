@@ -1,14 +1,18 @@
+import { isIntroHash, leaveIntros, renderIntros, renderIntroTeaser } from "./intro-view.js";
 import { isMapCategory, renderMaps } from "./maps.js";
 import { setActiveMenu } from "./member.js";
 import { renderMinigames, renderMinigamesTeaser } from "./minigames.js";
+import { NEWS_HASH, renderNewsPage, renderNewsTeaser } from "./news.js";
 import { renderSimulator, renderSimulatorTeaser } from "./simulator.js";
+import { onSessionChange } from "./auth.js";
+import { getCurrentUser } from "./skill-builds.js";
 import { initSkillBuilds, isSkillBuildsHash, leaveSkillBuilds, renderSkillBuilds } from "./skill-builds-view.js";
 import { renderSpecialists } from "./specialists.js";
 import { TACTIC_HASH, leaveTactic, renderTacticView } from "./tactic-view.js";
 
 // ==================================================
 // UNTERSEITEN IM MITGLIEDERBEREICH
-// #generaele, #entdecker, #bevorzugte-skills, #kampfsimulator, #minigames, #karten-<kategorie>, #taktikkarte-<id>
+// #generaele, #entdecker, #bevorzugte-skills, #vorstellungen, #neuigkeiten, #kampfsimulator, #minigames, #karten-<kategorie>, #taktikkarte-<id>
 // Alles andere zeigt das Dashboard (und scrollt zu einem Abschnitt).
 // ==================================================
 
@@ -27,6 +31,31 @@ export function initViews(): void {
     if (teaser) {
         renderMinigamesTeaser(teaser);
     }
+
+    const newsTeaser = document.querySelector<HTMLElement>("#news-teaser");
+
+    if (newsTeaser) {
+        renderNewsTeaser(newsTeaser);
+    }
+
+    // Vorstellungen gibt es nur nach dem Login; neu laden, wenn man zum Dashboard zurückkommt
+    const introTeaser = document.querySelector<HTMLElement>("#intro-teaser");
+    let introTeaserUser: string | null = null;
+
+    function loadIntroTeaser(): void {
+        if (introTeaser && introTeaserUser) {
+            void renderIntroTeaser(introTeaser);
+        }
+    }
+
+    onSessionChange((session) => {
+        const id = session?.user.id ?? null;
+
+        if (id !== introTeaserUser) {
+            introTeaserUser = id;
+            loadIntroTeaser();
+        }
+    });
 
     const simTeaser = document.querySelector<HTMLElement>("#sim-teaser");
 
@@ -53,6 +82,10 @@ export function initViews(): void {
 
         if (!hash.startsWith(TACTIC_HASH)) {
             leaveTactic();
+        }
+
+        if (!isIntroHash(hash)) {
+            leaveIntros();
         }
 
         // Startseite (für Mitglieder per "Startseite" erreichbar)
@@ -93,6 +126,20 @@ export function initViews(): void {
             return;
         }
 
+        if (hash === NEWS_HASH) {
+            leaveSkillBuilds();
+            renderNewsPage(view!);
+            showView("#member-area");
+            return;
+        }
+
+        if (isIntroHash(hash)) {
+            leaveSkillBuilds();
+            void renderIntros(view!);
+            showView("#vorstellungen");
+            return;
+        }
+
         if (hash.startsWith(TACTIC_HASH)) {
             leaveSkillBuilds();
             void renderTacticView(view!, hash.slice(TACTIC_HASH.length));
@@ -130,6 +177,8 @@ export function initViews(): void {
         view!.innerHTML = "";
 
         if (wasHidden) {
+            loadIntroTeaser();
+
             const target = hash ? document.getElementById(hash) : null;
 
             if (target) {
@@ -141,6 +190,28 @@ export function initViews(): void {
     }
 
     window.addEventListener("hashchange", route);
+
+    // Klick auf den eigenen Avatar in der Seitenleiste: Auswahlfenster öffnen
+    document.addEventListener("click", (event) => {
+        if (!(event.target as HTMLElement).closest("[data-avatar-edit]")) {
+            return;
+        }
+
+        void Promise.all([import("./avatar-picker.js"), import("./avatar.js"), getCurrentUser()]).then(
+            ([picker, avatars, user]) => {
+                if (!user) {
+                    return;
+                }
+
+                const own = avatars.getOwnAvatar();
+
+                picker.openAvatarPicker(user, own.ref, own.src, () => {
+                    // aktuelle Seite neu aufbauen, damit der neue Avatar überall erscheint
+                    window.dispatchEvent(new HashChangeEvent("hashchange"));
+                });
+            }
+        );
+    });
 
     // Ganze Skill-/Karten-Kachel klickbar machen
     document.addEventListener("click", (event) => {
