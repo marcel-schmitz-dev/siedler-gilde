@@ -1,4 +1,5 @@
 import type { Session } from "@supabase/supabase-js";
+import { applyOwnAvatar, resetOwnAvatar, syncOwnAvatar } from "./avatar.js";
 import { onSessionChange } from "./auth.js";
 import { supabase } from "./supabase.js";
 
@@ -102,13 +103,17 @@ export function initMember(): void {
 
         document.querySelectorAll<HTMLElement>("[data-member-initials]").forEach((element) => {
             element.textContent = initials;
+            element.dataset.initialsText = initials;
         });
 
         const headerAvatar = document.querySelector<HTMLElement>("#auth-user-avatar");
 
         if (headerAvatar) {
             headerAvatar.textContent = initials;
+            headerAvatar.dataset.initialsText = initials;
         }
+
+        applyOwnAvatar();
 
         const lastLogin = document.querySelector<HTMLElement>("#member-last-login");
 
@@ -122,6 +127,9 @@ export function initMember(): void {
 
         if (session) {
             fillMemberData(session);
+            void syncOwnAvatar(session.user.id);
+        } else {
+            resetOwnAvatar();
         }
 
         // Beim Wechsel ausgeloggt <-> eingeloggt wieder nach oben springen
