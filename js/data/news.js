@@ -5,6 +5,13 @@
 // ==================================================
 export const NEWS = [
     {
+        date: "2026-12-08",
+        title: "ByteRunner live und neues Gildenwissen",
+        text: "Unser Cyberpunk-Jump-’n’-Run ByteRunner läuft jetzt auf einer eigenen Adresse. „Unsere bevorzugten Skills“ heißen ab sofort Gildenwissen, und die Bereiche haben neue Hintergrundbilder.",
+        image: "./assets/img/minigames/byterunner.webp",
+        href: "#minigames",
+    },
+    {
         date: "2026-12-07",
         title: "Neu: Vorstellungsrunde",
         text: "Stellt euch der Gilde vor, erzählt von euren Hobbys und teilt Links, zum Beispiel zu eurem Modellbau. Dazu gibt es Avatare zur Auswahl oder ein eigenes Bild.",
@@ -40,10 +47,10 @@ export const NEWS = [
     },
     {
         date: "2026-11-23",
-        title: "Unsere bevorzugten Skills",
+        title: "Gildenwissen: bevorzugte Skills",
         text: "Speichert eure Skillungen für Generäle, Entdecker und Geologen und seht, wie andere Mitglieder skillen.",
         image: "./assets/img/skills/generaele.webp",
-        href: "#bevorzugte-skills",
+        href: "#gildenwissen",
     },
     {
         date: "2026-11-17",

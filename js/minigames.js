@@ -23,6 +23,7 @@ function gameCard(game) {
 }
 export function renderMinigames(root) {
     root.innerHTML = `
+        <div class="minigames-page">
         <a href="#member-area" class="view-back">← Zurück zum Mitgliederbereich</a>
 
         <div class="view-title">
@@ -40,6 +41,7 @@ export function renderMinigames(root) {
                 <span aria-hidden="true">+</span>
                 <p>Weitere Mini Games folgen</p>
             </article>
+        </div>
         </div>
     `;
     attachImageFallback(root);
