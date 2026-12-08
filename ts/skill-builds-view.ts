@@ -7,10 +7,10 @@ import { treeHtml } from "./skill-tree-ui.js";
 import { openSkillWizard } from "./skill-wizard.js";
 
 // ==================================================
-// UNTERSEITE "UNSERE BEVORZUGTEN SKILLS" (#bevorzugte-skills)
+// UNTERSEITE "GILDENWISSEN" (#gildenwissen)
 // ==================================================
 
-const VIEW_HASH = "bevorzugte-skills";
+const VIEW_HASH = "gildenwissen";
 let currentRoot: HTMLElement | null = null;
 
 function formatDate(iso: string): string {
@@ -103,7 +103,7 @@ export async function renderSkillBuilds(root: HTMLElement): Promise<void> {
         <div class="view-title">
             <svg class="member-panel__icon"><use href="#i-star" /></svg>
             <div>
-                <h2>Unsere bevorzugten Skills</h2>
+                <h2>Gildenwissen</h2>
                 <p>Skillungen von Gildenmitgliedern für Generäle, Entdecker und Geologen – klicke eine Karte für die Großansicht.</p>
             </div>
         </div>

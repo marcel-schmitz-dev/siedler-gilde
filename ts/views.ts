@@ -12,7 +12,7 @@ import { TACTIC_HASH, leaveTactic, renderTacticView } from "./tactic-view.js";
 
 // ==================================================
 // UNTERSEITEN IM MITGLIEDERBEREICH
-// #generaele, #entdecker, #bevorzugte-skills, #vorstellungen, #neuigkeiten, #kampfsimulator, #minigames, #karten-<kategorie>, #taktikkarte-<id>
+// #generaele, #entdecker, #gildenwissen, #vorstellungen, #neuigkeiten, #kampfsimulator, #minigames, #karten-<kategorie>, #taktikkarte-<id>
 // Alles andere zeigt das Dashboard (und scrollt zu einem Abschnitt).
 // ==================================================
 

@@ -1220,7 +1220,7 @@ async function showGenerals(map: TacticMap, canEdit: boolean, userId: string): P
                         <input type="text" id="gen-note" maxlength="${LIMITS.note}" placeholder="z. B. kommt in die zweite Welle" />
                     </label>
                     <div class="dlg-actions"><button type="button" class="wiz-button" id="gen-add">Hinzufügen</button></div>`
-                    : `<p class="dlg-note">Es gibt keine weiteren Skillungen von Generälen. Neue legst du unter „Unsere bevorzugten Skills“ an.</p>`
+                    : `<p class="dlg-note">Es gibt keine weiteren Skillungen von Generälen. Neue legst du unter „Gildenwissen“ an.</p>`
             }
             <p class="wiz-message" id="gen-message" role="alert"></p>
         </div>`
