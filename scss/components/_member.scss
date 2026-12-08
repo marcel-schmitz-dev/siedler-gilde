@@ -948,11 +948,10 @@ body.is-home-view .nav-link--member {
         background-image: url("../assets/img/skills/entdecker.webp");
     }
 
-    // Kein Banner-Bild: goldener Verlauf
+    // Gildenwissen: eigenes Hintergrundbild (Bücher und Landkarten), Mitte des Bildes
     &--builds {
-        background-image:
-            radial-gradient(circle at 85% 30%, rgba($gold-primary, 0.28), transparent 55%),
-            linear-gradient(135deg, $bg-secondary, $bg-dark);
+        background-image: url("../assets/img/sections/gildenwissen-card.webp");
+        background-position: center;
     }
 
     &__content {

@@ -31,9 +31,8 @@ export const MINIGAMES: MiniGame[] = [
         title: "ByteRunner",
         description: "Cyberpunk-Jump-’n’-Run mit Discs und Endboss.",
         badge: "Weiterbildungsprojekt",
-        // Vorschaubild liegt auf der eigenen GitHub-Pages-Seite; später gern lokal ablegen
-        image: `${PAGES}/ByteRunner/assets/img/screenshot_game.webp`,
-        liveUrl: `${PAGES}/ByteRunner/`,
+        image: "./assets/img/minigames/byterunner.webp",
+        liveUrl: "https://byterunner.mschmitz-dev.de",
         githubUrl: `${GITHUB}/ByteRunner`,
     },
     {

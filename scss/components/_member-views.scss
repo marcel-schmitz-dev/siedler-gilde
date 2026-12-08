@@ -790,6 +790,29 @@ $panel-border: rgba($gold-primary, 0.38);
 
 // Dashboard-Vorschau
 
+.member-panel.member-minigames {
+    background:
+        linear-gradient(rgba(4, 8, 14, 0.55), rgba(4, 8, 14, 0.86)),
+        url("../assets/img/sections/minigames-panel.webp") center / cover;
+}
+
+// Unterseite Mini Games: gleicher Rahmen wie Vorstellungsrunde und Gildenwissen
+.minigames-page {
+    padding: 24px;
+
+    border-radius: 14px;
+
+    background:
+        linear-gradient(rgba(4, 8, 14, 0.8), rgba(4, 8, 14, 0.9)),
+        url("../assets/img/sections/minigames-page.webp") center / cover;
+
+    box-shadow: inset 0 0 0 1px rgba(217, 164, 65, 0.3);
+
+    @include respond(sm) {
+        padding: 16px 12px;
+    }
+}
+
 .member-minigames {
     display: flex;
     flex-direction: column;
